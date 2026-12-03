@@ -4,207 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>แยกประตูมิติ: บาลี หรือ สันสกฤต</title>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: 'Prompt', sans-serif; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; padding: 0; overflow: hidden;
-    background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
-    color: white; display: flex; flex-direction: column; height: 100vh;
-  }
-  .header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 20px; background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(5px); z-index: 10; border-bottom: 1px solid rgba(255,255,255,0.1);
-  }
-  .stat-box { font-size: 16px; font-weight: 600; }
-  .combo-badge {
-    background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 12px;
-    font-size: 13px; margin-left: 5px; display: none;
-  }
-  .stage-badge {
-    background: #6366f1; padding: 4px 12px; border-radius: 20px; font-size: 14px;
-  }
-  #game-area {
-    flex: 1; position: relative; overflow: hidden; display: flex; justify-content: center;
-  }
-  .portal {
-    position: absolute; top: 0; bottom: 0; width: 18%;
-    display: flex; align-items: center; justify-content: center;
-    writing-mode: vertical-rl; text-orientation: upright;
-    font-size: 20px; font-weight: 700; letter-spacing: 4px; opacity: 0.35;
-    transition: opacity 0.2s; pointer-events: none;
-  }
-  .portal-left {
-    left: 0; background: linear-gradient(90deg, rgba(16, 185, 129, 0.4), transparent);
-    border-left: 4px solid #10b981; color: #6ee7b7;
-  }
-  .portal-right {
-    right: 0; background: linear-gradient(-90deg, rgba(244, 63, 94, 0.4), transparent);
-    border-right: 4px solid #f43f5e; color: #fda4af;
-  }
-  #meteor {
-    position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    border: 3px solid #93c5fd; border-radius: 50px;
-    padding: 14px 32px; font-size: 28px; font-weight: 700;
-    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
-    white-space: nowrap; transition: transform 0.15s ease-out, background 0.2s;
-    z-index: 5;
-  }
-  .highlight-char {
-    color: #fde047; text-decoration: underline; text-shadow: 0 0 10px #eab308;
-  }
-  #feedback-toast {
-    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.9); border: 1px solid #475569;
-    padding: 10px 20px; border-radius: 12px; font-size: 14px; text-align: center;
-    max-width: 90%; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 15;
-  }
-  .controls {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 15px 20px; background: rgba(0, 0, 0, 0.6); z-index: 10;
-  }
-  .btn {
-    border: none; border-radius: 14px; padding: 14px 10px; font-size: 16px;
-    font-weight: 700; cursor: pointer; transition: transform 0.1s; color: white;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Sarabun', 'Kanit', sans-serif; user-select: none; }
+  body { background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  
+  /* แถบด้านบน */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .score-box { font-size: 1.1rem; font-weight: bold; color: #38bdf8; }
+  .combo { background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem; margin-left: 5px; display: none; }
+  .stage-badge { background: rgba(139, 92, 246, 0.3); border: 1px solid #8b5cf6; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; }
+  .hearts { font-size: 1.2rem; letter-spacing: 3px; }
+
+  /* พื้นที่เล่นเกม */
+  .arena { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; padding: 15px; }
+  .portal { position: absolute; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; text-orientation: upright; font-weight: bold; letter-spacing: 4px; opacity: 0.4; font-size: 1rem; pointer-events: none; }
+  .portal-left { left: 10px; color: #34d399; }
+  .portal-right { right: 10px; color: #f472b6; }
+
+  /* การ์ดคำศัพท์ */
+  .card { width: 260px; height: 320px; background: linear-gradient(145deg, #1e293b, #334155); border: 2px solid #475569; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); transition: transform 0.2s ease, border-color 0.2s; cursor: grab; position: relative; padding: 20px; text-align: center; touch-action: none; }
+  .card:active { cursor: grabbing; }
+  .word-text { font-size: 2.8rem; font-weight: bold; margin-bottom: 15px; color: #f8fafc; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+  .hint-box { background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15; color: #fef08a; padding: 8px 14px; border-radius: 12px; font-size: 0.95rem; display: none; margin-top: 10px; }
+  .feedback { position: absolute; top: 15%; font-size: 1.5rem; font-weight: bold; padding: 8px 20px; border-radius: 20px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 5; }
+
+  /* ปุ่มควบคุมด้านล่าง */
+  .controls { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 15px 20px 25px; background: rgba(15, 23, 42, 0.9); border-top: 1px solid rgba(255,255,255,0.1); }
+  .btn { border: none; border-radius: 16px; padding: 15px 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: transform 0.1s, opacity 0.2s; color: #fff; }
   .btn:active { transform: scale(0.95); }
-  .btn-pali { flex: 1; background: #10b981; box-shadow: 0 4px 0 #059669; }
-  .btn-sanskrit { flex: 1; background: #f43f5e; box-shadow: 0 4px 0 #e11d48; }
-  .btn-hint {
-    background: #eab308; color: #000; padding: 14px 16px;
-    box-shadow: 0 4px 0 #ca8a04; display: flex; flex-direction: column; align-items: center;
-    font-size: 13px;
-  }
-  .btn-hint:disabled { background: #475569; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
-  .overlay {
-    position: fixed; inset: 0; background: rgba(9, 13, 22, 0.92);
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    padding: 25px; text-align: center; z-index: 50;
-  }
-  .overlay h1 { font-size: 28px; color: #38bdf8; margin-bottom: 10px; }
-  .overlay p { color: #cbd5e1; font-size: 15px; line-height: 1.6; max-width: 420px; margin-bottom: 25px; }
-  .btn-start {
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    color: white; border: none; padding: 15px 40px; font-size: 18px;
-    font-weight: 700; border-radius: 30px; cursor: pointer;
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
-  }
+  .btn-bali { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+  .btn-sanskrit { background: linear-gradient(135deg, #db2777, #ec4899); box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); }
+  .btn-hint { background: #334155; border: 1px solid #64748b; color: #fde047; font-size: 0.95rem; padding: 10px 14px; }
+  .btn-hint:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* หน้าจอ Overlay (เริ่มเกม / จบเกม) */
+  .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center; z-index: 20; }
+  .hidden { display: none !important; }
+  .overlay h1 { font-size: 2rem; margin-bottom: 15px; background: linear-gradient(to right, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .overlay p { color: #cbd5e1; margin-bottom: 10px; line-height: 1.6; font-size: 1.05rem; }
+  .btn-start { margin-top: 25px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 16px 45px; font-size: 1.25rem; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4); }
+  .btn-start:active { transform: scale(0.96); }
 </style>
 </head>
 <body>
 
-  <div id="start-screen" class="overlay">
+  <!-- หน้าจอเริ่มเกม -->
+  <div id="startScreen" class="overlay">
     <h1>🚀 แยกประตูมิติ<br>บาลี หรือ สันสกฤต</h1>
-    <p>
-      ปัดซ้าย <b>(หรือกดปุ่มซ้าย)</b> สำหรับคำ <b>ภาษาบาลี</b><br>
-      ปัดขวา <b>(หรือกดปุ่มขวา)</b> สำหรับคำ <b>ภาษาสันสกฤต</b><br><br>
-      💡 กดปุ่ม <b>"แว่นขยาย"</b> เพื่อส่องจุดสังเกตตัวอักษรได้ 3 ครั้ง!
-    </p>
-    <button class="btn-start" onclick="startGame()">เริ่มภารกิจ</button>
+    <p>ปัดซ้าย <strong>(หรือกดปุ่มซ้าย)</strong> สำหรับคำ <strong>ภาษาบาลี</strong></p>
+    <p>ปัดขวา <strong>(หรือกดปุ่มขวา)</strong> สำหรับคำ <strong>ภาษาสันสกฤต</strong></p>
+    <p style="margin-top:10px; color:#fde047;">💡 กดปุ่ม <strong>"แว่นขยาย"</strong> เพื่อส่องจุดสังเกตตัวอักษรได้ 3 ครั้ง!</p>
+    <button id="startBtn" class="btn-start">เริ่มภารกิจ</button>
   </div>
 
-  <div id="gameover-screen" class="overlay" style="display: none;">
-    <h1 id="end-title">จบภารกิจ!</h1>
-    <p id="end-stats" style="font-size: 18px; color: #fde047;"></p>
-    <button class="btn-start" onclick="startGame()">เล่นอีกครั้ง</button>
+  <!-- หน้าจอจบเกม -->
+  <div id="endScreen" class="overlay hidden">
+    <h1 id="endTitle">จบภารกิจ!</h1>
+    <p id="finalScore" style="font-size: 1.5rem; color: #38bdf8; font-weight: bold; margin: 15px 0;"></p>
+    <p id="endSummary"></p>
+    <button id="restartBtn" class="btn-start">เล่นอีกครั้ง</button>
   </div>
 
+  <!-- ส่วนแสดงผลขณะเล่น -->
   <div class="header">
-    <div class="stat-box">คะแนน: <span id="score">0</span> <span id="combo" class="combo-badge">x2</span></div>
-    <div id="stage-label" class="stage-badge">ด่าน 1: สังเกตง่าย</div>
-    <div class="stat-box" id="lives">❤️❤️❤️</div>
+    <div class="score-box">คะแนน: <span id="score">0</span> <span id="combo" class="combo">x2</span></div>
+    <div id="stageBadge" class="stage-badge">ด่าน 1: สังเกตง่าย</div>
+    <div id="hearts" class="hearts">❤️❤️❤️</div>
   </div>
 
-  <div id="game-area">
-    <div class="portal portal-left" id="portal-left">ภาษาบาลี</div>
-    <div class="portal portal-right" id="portal-right">ภาษาสันสกฤต</div>
-    <div id="meteor">คำศัพท์</div>
-    <div id="feedback-toast"></div>
+  <div class="arena">
+    <div class="portal portal-left">ภาษาบาลี</div>
+    <div id="feedback" class="feedback"></div>
+    <div id="card" class="card">
+      <div id="wordText" class="word-text">คำศัพท์</div>
+      <div id="hintBox" class="hint-box"></div>
+    </div>
+    <div class="portal portal-right">ภาษาสันสกฤต</div>
   </div>
 
   <div class="controls">
-    <button class="btn btn-pali" onclick="answer('P')">⬅️ บาลี</button>
-    <button class="btn btn-hint" id="hint-btn" onclick="useHint()">
-      <span>🔍 แว่นขยาย</span>
-      <span id="hint-count">(เหลือ 3)</span>
-    </button>
-    <button class="btn btn-sanskrit" onclick="answer('S')">สันสกฤต ➡️</button>
+    <button id="btnBali" class="btn btn-bali">⬅ บาลี</button>
+    <button id="btnHint" class="btn btn-hint">🔍 แว่นขยาย<br>(เหลือ <span id="hintCount">3</span>)</button>
+    <button id="btnSanskrit" class="btn btn-sanskrit">สันสกฤต ➡</button>
   </div>
 
 <script>
-  const wordBank = {
-    stage1: [
-      { word: "กีฬา", type: "P", hint: "ฬ", rule: "บาลี: ใช้ตัว ฬ" },
-      { word: "จุฬา", type: "P", hint: "ฬ", rule: "บาลี: ใช้ตัว ฬ" },
-      { word: "โอฬาร", type: "P", hint: "ฬ", rule: "บาลี: ใช้ตัว ฬ" },
-      { word: "กาฬ", type: "P", hint: "ฬ", rule: "บาลี: ใช้ตัว ฬ" },
-      { word: "จริยา", type: "P", hint: "ริ", rule: "บาลี: นิยมใช้ ริ" },
-      { word: "กิริยา", type: "P", hint: "ริ", rule: "บาลี: นิยมใช้ ริ" },
-      { word: "ศัตรู", type: "S", hint: "ศ", rule: "สันสกฤต: ใช้ ศ" },
-      { word: "ศีรษะ", type: "S", hint: "ศ", rule: "สันสกฤต: ใช้ ศ และ ษ" },
-      { word: "ราษฎร", type: "S", hint: "ษ", rule: "สันสกฤต: ใช้ ษ" },
-      { word: "พฤกษ์", type: "S", hint: "ฤ", rule: "สันสกฤต: ประสมสระ ฤ" },
-      { word: "หฤทัย", type: "S", hint: "ฤ", rule: "สันสกฤต: ประสมสระ ฤ" },
-      { word: "มรรค", type: "S", hint: "รร", rule: "สันสกฤต: ใช้ ร หัน (รร)" },
-      { word: "สวรรค์", type: "S", hint: "รร", rule: "สันสกฤต: ใช้ ร หัน (รร)" },
-      { word: "กรีฑา", type: "S", hint: "ฑ", rule: "สันสกฤต: นิยมใช้ ฑ" },
-      { word: "ครุฑ", type: "S", hint: "ฑ", rule: "สันสกฤต: นิยมใช้ ฑ" },
-      { word: "สตรี", type: "S", hint: "ตร", rule: "สันสกฤต: มีพยัญชนะควบกล้ำ" }
-    ],
-    stage2: [
-      { word: "อัคคี", type: "P", hint: "คค", rule: "บาลี: ตัวสะกดตัวตาม (คู่กับ อัคนี)" },
-      { word: "อัคนี", type: "S", hint: "คน", rule: "สันสกฤต: พยัญชนะประสม (คู่กับ อัคคี)" },
-      { word: "อิทธิ", type: "P", hint: "อิ", rule: "บาลี: ใช้ อิ (คู่กับ ฤทธิ์)" },
-      { word: "ฤทธิ์", type: "S", hint: "ฤ", rule: "สันสกฤต: ใช้ ฤ (คู่กับ อิทธิ)" },
-      { word: "ปัจฉิม", type: "P", hint: "จฉ", rule: "บาลี: ไม่มีควบกล้ำ (คู่กับ ประจิม)" },
-      { word: "ประจิม", type: "S", hint: "ปร", rule: "สันสกฤต: มีควบกล้ำ (คู่กับ ปัจฉิม)" },
-      { word: "วชิระ", type: "P", hint: "ชิ", rule: "บาลี: ไม่มีควบกล้ำ (คู่กับ วัชระ)" },
-      { word: "วัชระ", type: "S", hint: "ชร", rule: "สันสกฤต: มีควบกล้ำ (คู่กับ วชิระ)" },
-      { word: "สิกขา", type: "P", hint: "กข", rule: "บาลี: ใช้ ส (คู่กับ ศึกษา)" },
-      { word: "ศึกษา", type: "S", hint: "ศ", rule: "สันสกฤต: ใช้ ศ และ ษ (คู่กับ สิกขา)" },
-      { word: "วิชชา", type: "P", hint: "ชช", rule: "บาลี: ตัวสะกดตัวตาม (คู่กับ วิทยา)" },
-      { word: "วิทยา", type: "S", hint: "ทย", rule: "สันสกฤต: พยัญชนะประสม (คู่กับ วิชชา)" },
-      { word: "สามี", type: "P", hint: "สา", rule: "บาลี: ไม่มีควบกล้ำ (คู่กับ สวามี)" },
-      { word: "สวามี", type: "S", hint: "สว", rule: "สันสกฤต: มีควบกล้ำ (คู่กับ สามี)" },
-      { word: "สัจจะ", type: "P", hint: "จจ", rule: "บาลี: ตัวสะกดตัวตาม (คู่กับ สัตย์)" },
-      { word: "สัตย์", type: "S", hint: "ตย", rule: "สันสกฤต: พยัญชนะประสม (คู่กับ สัจจะ)" }
-    ]
-  };
+const wordsData = [
+  // บาลี
+  { word: "มัจฉา", lang: "bali", hint: "สังเกตตัวสะกดตัวตาม (จ สะกด ช/ฉ ตาม)" },
+  { word: "ปัญญา", lang: "bali", hint: "สังเกตตัวสะกดตัวตาม (ญ สะกด ญ ตาม)" },
+  { word: "กิเลส", lang: "bali", hint: "ใช้ ส เสือ และไม่มีสระ ฤ ฤๅ" },
+  { word: "กีฬา", lang: "bali", hint: "นิยมใช้ ฬ (ฬ จุฬา) ในคำ" },
+  { word: "จุฬา", lang: "bali", hint: "นิยมใช้ ฬ (ฬ จุฬา) ในคำ" },
+  { word: "อัคคี", lang: "bali", hint: "สังเกตตัวสะกดตัวตาม (ค สะกด ค ตาม)" },
+  { word: "สัจจะ", lang: "bali", hint: "สังเกตตัวสะกดตัวตาม (จ สะกด จ ตาม)" },
+  { word: "เขต", lang: "bali", hint: "รูปคำเรียบง่าย ไม่มีตัวควบกล้ำ ร/ล" },
+  { word: "นิพพาน", lang: "bali", hint: "สังเกตตัวสะกดตัวตาม (พ สะกด พ ตาม)" },
+  { word: "สามี", lang: "bali", hint: "รูปคำไม่ซับซ้อน ใช้ ส เสือ" },
+  // สันสกฤต
+  { word: "มัตสยา", lang: "sanskrit", hint: "มีพยัญชนะควบกล้ำหลายตัว (ต-ส-ย)" },
+  { word: "ปรัชญา", lang: "sanskrit", hint: "มีตัวควบกล้ำ ปร- และพยัญชนะซ้อน ชญ" },
+  { word: "กิเลศ", lang: "sanskrit", hint: "นิยมใช้ ศ (ศ ศาลา)" },
+  { word: "กรีฑา", lang: "sanskrit", hint: "มีตัวควบกล้ำ กร- และใช้ ฑ (ฑ มณโฑ)" },
+  { word: "พฤกษา", lang: "sanskrit", hint: "ประสมสระ ฤ และใช้ ษ (ษ ฤๅษี)" },
+  { word: "อัคนี", lang: "sanskrit", hint: "พยัญชนะซ้อน ค-น (ไม่ออกเสียงอะกึ่งเสียง)" },
+  { word: "สัตย์", lang: "sanskrit", hint: "มีตัวการันต์ ต์ (สันสกฤตนิยมใช้ตัวการันต์)" },
+  { word: "เกษตร", lang: "sanskrit", hint: "ใช้ ษ (ษ ฤๅษี) และมีตัวควบกล้ำ ตร" },
+  { word: "นฤพาน", lang: "sanskrit", hint: "ประสมสระ ฤ (นฤ-)" },
+  { word: "สวามี", lang: "sanskrit", hint: "มีพยัญชนะควบกล้ำ สว-" }
+];
 
-  let score = 0, combo = 0, lives = 3, hints = 3;
-  let currentWord = null, meteorY = 0, speed = 1.5;
-  let gameLoopId = null, isPlaying = false, currentStage = 1, isTransitioning = false;
-  let pool = [];
+let queue = [];
+let currentWord = null;
+let score = 0;
+let combo = 0;
+let lives = 3;
+let hintsLeft = 3;
+let isAnimating = false;
 
-  const meteorEl = document.getElementById('meteor');
-  const gameArea = document.getElementById('game-area');
-  const toastEl = document.getElementById('feedback-toast');
+const startScreen = document.getElementById('startScreen');
+const endScreen = document.getElementById('endScreen');
+const card = document.getElementById('card');
+const wordText = document.getElementById('wordText');
+const hintBox = document.getElementById('hintBox');
+const feedback = document.getElementById('feedback');
 
-  function startGame() {
-    score = 0; combo = 0; lives = 3; hints = 3; currentStage = 1; speed = 1.5;
-    pool = [...wordBank.stage1];
-    isPlaying = true;
-    isTransitioning = false;
-    document.getElementById('stage-label').innerText = "ด่าน 1: สังเกตง่าย";
-    document.getElementById('stage-label').style.background = "#6366f1";
-    document.getElementById('start-screen').style.display = 'none';
-    document.getElementById('gameover-screen').style.display = 'none';
-    updateUI();
-    spawnWord();
-    if (gameLoopId) cancelAnimationFrame(gameLoopId);
-    gameLoop();
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+  score = 0;
+  combo = 0;
+  lives = 3;
+  hintsLeft = 3;
+  queue = shuffle(wordsData);
+  updateUI();
+  startScreen.classList.add('hidden');
+  endScreen.classList.add('hidden');
+  nextCard();
+}
+
+function updateUI() {
+  document.getElementById('score').textContent = score;
+  const comboEl = document.getElementById('combo');
+  if (combo >= 2) {
+    comboEl.style.display = 'inline-block';
+    comboEl.textContent = 'x' + combo;
+  } else {
+    comboEl.style.display = 'none';
   }
+  document.getElementById('hearts').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+  document.getElementById('hintCount').textContent = hintsLeft;
+  document.getElementById('btnHint').disabled = hintsLeft <= 0;
 
-  function spawnWord() {
-    if (score >= 100 && currentStage === 1) {
-      currentStage = 2;
-      speed = 1.9;
-      pool = [...wordBank.stage2];
-      document.getElementById('stage-label').innerText = "ด่าน 2: คำคู่เทียบ";
-      document.getElementById('stage-label').style.background = "#e11d48";
-      showToast("🔥 เข้าสู่ด่าน 2: ระวังคำคู่เทียบ บาลี-สันสกฤต!", "#f59e0b");
-    }
+  const answered = wordsData.length - queue.length;
+  const stageBadge = document.getElementById('stageBadge');
+  if (answered <= 7) stageBadge.textContent = 'ด่าน 1: สังเกตง่าย';
+  else if (answered <= 14) stageBadge.textContent = 'ด่าน 2: เริ่มท้าทาย';
+  else stageBadge.textContent = 'ด่าน 3: เซียนภาษา';
+}
 
-    if (pool.length === 0) {
+function nextCard() {
+  if (lives <= 0 || queue.length === 0) {
+    endGame();
+    return;
+  }
+  currentWord = queue.pop();
+  wordText.textContent = currentWord.word;
+  hintBox.style.display = 'none';
+  hintBox.textContent = currentWord.hint;
+  card.style.transform = 'translateX(0) rotate(0deg)';
+  card.style.borderColor = '#475569';
+  isAnimating = false;
+  updateUI();
+}
+
+function checkAnswer(choice) {
+  if (isAnimating || !currentWord) return;
+  isAnimating = true;
+
+  const isCorrect = choice === currentWord.lang;
+  const direction = choice === 'bali' ? -1 : 1;
+
+  card.style.transform = `translateX(${direction * 160}px) rotate(${direction * 15}deg)`;
+
+  if (isCorrect) {
+    combo++;
+    const bonus = combo >= 2 ? 20 : 10;
+    score += bonus;
